@@ -2673,7 +2673,7 @@ export function createMezzoSession({
         padding: 6px 14px 6px 10px;
         background: var(--color-bg-toast);
         border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
-        border-radius: 999px;
+        border-radius: var(--radius-control); /* 3px: no pills (Lantern D9) */
         box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow) 45%, transparent);
         font-family: var(--font-body);
         font-size: 13px;

@@ -548,7 +548,7 @@ test.describe('Companion: selector surface and caret badge (2026-08-20)', () => 
 // =============================================================================
 
 test.describe('Companion: toast styling completeness (2026-08-20)', () => {
-  test('"Available until you close the Companion" (Keep temporarily) uses the toast look: #4A4B4F, a thin cream edge, fully rounded, cream 13px regular text, a 12px sage check', async ({ page, context }) => {
+  test('"Available until you close the Companion" (Keep temporarily) uses the toast look: #4A4B4F, a thin cream edge, 3px corners (no pills, Lantern D9), cream 13px regular text, a 12px sage check', async ({ page, context }) => {
     const pipPage = await openCompanion(page, context);
     await pipPage.locator('button:has-text("Create speaking profile")').click();
     await completeCalibrationSteps(pipPage);
@@ -568,7 +568,7 @@ test.describe('Companion: toast styling completeness (2026-08-20)', () => {
     expect(style.backgroundColor).toBe('rgb(74, 75, 79)');
     expect(style.borderWidth).toBe('1px');
     expect(normalizeColor(style.borderColor)).toBe('rgba(243, 235, 222, 0.18)');
-    expect(style.borderRadius).toBe('999px');
+    expect(style.borderRadius).toBe('3px');
     expect(style.color).toBe('rgb(243, 235, 222)');
     expect(style.fontSize).toBe('13px');
     expect(style.fontWeight).toBe('400');

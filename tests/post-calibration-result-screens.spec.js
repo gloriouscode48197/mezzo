@@ -1236,7 +1236,7 @@ test.describe('Result-screen action hierarchy spacing (2026-08-18 — Try again 
   });
 });
 
-test.describe('Shared toast (2026-10-26: a lighter, fully rounded chip with a sage check)', () => {
+test.describe('Shared toast (2026-10-26: a lighter chip with a sage check; 3px corners since Lantern D9)', () => {
   /** Reads the toast pill's own rendered surface. */
   async function readToastSurface(pipPage) {
     return pipPage.locator('.pip-toast-card').evaluate((el) => {
@@ -1245,7 +1245,7 @@ test.describe('Shared toast (2026-10-26: a lighter, fully rounded chip with a sa
     });
   }
 
-  test('the discard toast is a lighter, fully rounded chip with a thin cream edge, distinct from the selector surface', async ({ page, context }) => {
+  test('the discard toast is a lighter chip with 3px corners and a thin cream edge, distinct from the selector surface', async ({ page, context }) => {
     // A saved profile must already exist and be selected before creating,
     // so Discard restores to Ready (not Welcome — see handleResultDiscard's
     // own fallback-to-Welcome behavior for a true first-ever creation) and
@@ -1280,21 +1280,17 @@ test.describe('Shared toast (2026-10-26: a lighter, fully rounded chip with a sa
 
     const toastSurface = await readToastSurface(pipPage);
 
-    // Genuinely a different, visibly darker surface than the selector —
-    // the exact confusion this restyle exists to resolve. (The corner
-    // radius intentionally REUSES the panel's own 10px value — a
-    // deliberate shared "modest rounded rectangle" token, not a copy of
-    // the panel's identity — background color is what must differ.)
+    // A visibly different surface from the selector: the background is
+    // what must differ (both have 3px corners).
     expect(toastSurface.backgroundColor).not.toBe(selectorSurface.backgroundColor);
 
     // Option A (2026-10-26): #4A4B4F, a thin cream edge, cream text at
-    // regular weight, fully rounded so it can't read as a 3px button.
+    // regular weight. 3px corners like everything else (Lantern D9,
+    // 2026-11-30: no pills); the lighter background keeps it distinct.
     expect(toastSurface.backgroundColor).toBe('rgb(74, 75, 79)');
     expect(toastSurface.color).toBe('rgb(243, 235, 222)');
     expect(toastSurface.borderWidth).toBe('1px');
-    expect(parseFloat(toastSurface.borderRadius)).toBeGreaterThanOrEqual(999);
-    const triggerRadius = await readyScreenLater.locator('.pip-ready-selector-trigger').evaluate((el) => getComputedStyle(el).borderRadius);
-    expect(toastSurface.borderRadius).not.toBe(triggerRadius);
+    expect(toastSurface.borderRadius).toBe('3px');
   });
 
   test('the "Speaking profile saved" toast uses the exact same restyled surface as the discard toast — one shared treatment, no per-message styling', async ({ page, context }) => {
@@ -1318,7 +1314,7 @@ test.describe('Shared toast (2026-10-26: a lighter, fully rounded chip with a sa
     expect(toastSurface.backgroundColor).toBe('rgb(74, 75, 79)');
     expect(toastSurface.color).toBe('rgb(243, 235, 222)');
     expect(toastSurface.borderWidth).toBe('1px');
-    expect(parseFloat(toastSurface.borderRadius)).toBeGreaterThanOrEqual(999);
+    expect(toastSurface.borderRadius).toBe('3px');
   });
 
   test('the toast fades in over 150ms, holds about 2s fully visible, then fades out over 200ms — fully within the viewport', async ({ page, context }) => {
