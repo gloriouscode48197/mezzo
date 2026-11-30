@@ -436,7 +436,7 @@ Today, "Open Mezzo" opens Mezzo in its own Chrome window, in front and focused (
 
 The toolbar popup says plainly what is open, the Mezzo tab (the page) or the Companion (the floating window), in one of four states:
 
-* **No Mezzo tab** — the "mezzo" wordmark (no status chip), "A gentle nudge when you're talking louder than you'd like.", a cream **Open Mezzo** button, and "Opens in its own window." / "Only measures volume."
+* **No Mezzo tab** — the "mezzo" wordmark (no status chip), "A gentle nudge when you're talking louder than you'd like.", a cream **Open Mezzo** button, and "Opens in its own window." / "Mezzo only measures volume. Nothing you say is recorded."
 * **The Mezzo tab is open, no Companion** — a muted "TAB OPEN" chip with an outline dot, "The Mezzo tab is open. Open the Companion from there to start.", and a cream **Go to Mezzo tab** button.
 * **The Companion is open, not monitoring** — a sage "COMPANION OPEN" chip with an outline dot, "Your Companion is open, but not monitoring. It floats above your other windows.", and an outline **Go to Mezzo tab** button.
 * **Monitoring** — a sage "MONITORING" chip with a solid dot, "Mezzo is monitoring. The Companion floats above your other windows.", and an outline **Go to Mezzo tab** button.

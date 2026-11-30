@@ -18,7 +18,7 @@ export const POPUP_STATES = Object.freeze({
     chip: null,
     body: "A gentle nudge when you're talking louder than you'd like.",
     button: { label: 'Open Mezzo', kind: 'primary', action: 'open' },
-    note: ['Opens in its own window.', 'Only measures volume.'],
+    note: ['Opens in its own window.', 'Mezzo only measures volume. Nothing you say is recorded.'],
   },
   tab: {
     chip: { label: 'Tab open', tone: 'muted', dot: 'outline' },

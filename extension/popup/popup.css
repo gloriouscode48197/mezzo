@@ -197,4 +197,5 @@ body {
 }
 
 /* Helper and fine print: balanced lines, no orphans. */
+.note > span { display: block; text-wrap: balance; }
 .note { text-wrap: balance; }

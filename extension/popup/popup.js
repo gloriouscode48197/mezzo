@@ -46,9 +46,11 @@ export function renderPopup(doc, stateKey) {
   const note = doc.querySelector('.note');
   note.hidden = !state.note;
   note.replaceChildren();
-  state.note?.forEach((line, i) => {
-    if (i) note.append(doc.createElement('br'));
-    note.append(line);
+  // One block per line, so each line balances on its own when it wraps.
+  state.note?.forEach((line) => {
+    const span = doc.createElement('span');
+    span.textContent = line;
+    note.append(span);
   });
 }
 

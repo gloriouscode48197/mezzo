@@ -55,7 +55,7 @@ describe('extension popup', () => {
     assert.equal(btn.className, 'btn-primary');
     const note = document.querySelector('.note');
     assert.ok(!note.hidden);
-    assert.equal(note.innerHTML, 'Opens in its own window.<br>Only measures volume.');
+    assert.equal(note.innerHTML, '<span>Opens in its own window.</span><span>Mezzo only measures volume. Nothing you say is recorded.</span>');
     assert.equal(text(document, '#link-privacy'), 'Privacy');
     // No Settings: its only setting (a developer address) is gone.
     assert.equal(document.getElementById('btn-settings'), null);
@@ -179,7 +179,7 @@ describe('popup state mapping (extension/lib/popup-state.js)', () => {
   it('each state\'s chip, body, button and note', () => {
     assert.deepEqual(POPUP_STATES.none.button, { label: 'Open Mezzo', kind: 'primary', action: 'open' });
     assert.equal(POPUP_STATES.none.chip, null);
-    assert.deepEqual(POPUP_STATES.none.note, ['Opens in its own window.', 'Only measures volume.']);
+    assert.deepEqual(POPUP_STATES.none.note, ['Opens in its own window.', 'Mezzo only measures volume. Nothing you say is recorded.']);
     assert.deepEqual(POPUP_STATES.tab.chip, { label: 'Tab open', tone: 'muted', dot: 'outline' });
     assert.deepEqual(POPUP_STATES.tab.button, { label: 'Go to Mezzo tab', kind: 'primary', action: 'focus-tab' });
     assert.deepEqual(POPUP_STATES.companion.chip, { label: 'Companion open', tone: 'sage', dot: 'outline' });
