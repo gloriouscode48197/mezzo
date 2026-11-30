@@ -2694,17 +2694,17 @@ export function createMezzoSession({
         box-sizing: border-box;
         padding: 6px 14px 6px 10px;
         background: var(--color-bg-toast);
-        border: 1px solid rgba(243, 235, 222, 0.18);
+        border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
         border-radius: 999px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow) 45%, transparent);
         font-family: var(--font-body);
         font-size: 13px;
         font-weight: var(--weight-regular);
         line-height: 18px;
-        color: #F3EBDE;
+        color: var(--color-text);
         text-align: left;
       }
-      .pip-toast-icon { flex-shrink: 0; width: 12px; height: 12px; color: #CEE2C4; }
+      .pip-toast-icon { flex-shrink: 0; width: 12px; height: 12px; color: var(--color-link); }
 
       /* ── Monitoring screen (2026-08-18 redesign, superseding the layout
          comment history below) — the visualization fills the middle and
@@ -2817,7 +2817,7 @@ export function createMezzoSession({
         letter-spacing: 0.12em;
         text-transform: uppercase;
         text-align: center;
-        color: #B0AB9E;
+        color: var(--color-text-muted);
       }
       /* The ring area: the full window width between the top row and the
          bottom row; its top and height are set by ringLayout(), and the
@@ -2848,7 +2848,7 @@ export function createMezzoSession({
         background: none;
         border: none;
         border-radius: 3px;
-        color: #B0AB9E;
+        color: var(--color-text-muted);
         cursor: pointer;
         transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease, opacity 0.15s ease;
       }
@@ -2856,9 +2856,9 @@ export function createMezzoSession({
          cream square, pressed deepens it, keyboard focus gets the sage
          ring. No tooltips anywhere in the Companion (2026-11-17): each
          control's aria-label names it. */
-      .pip-control-btn:hover { color: #F3EBDE; background: rgba(243, 235, 222, 0.10); }
-      .pip-control-btn:active { background: rgba(243, 235, 222, 0.16); }
-      .pip-control-btn:focus-visible { outline: 2px solid #CEE2C4; outline-offset: 2px; }
+      .pip-control-btn:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+      .pip-control-btn:active { background: color-mix(in srgb, var(--color-text) 16%, transparent); }
+      .pip-control-btn:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
       .pip-control-btn-stop { bottom: var(--edge); left: var(--edge); }
       .pip-control-btn-compact { top: var(--edge); right: var(--edge); }
       .pip-control-btn-expand { bottom: var(--edge); right: var(--edge); }
@@ -2886,22 +2886,22 @@ export function createMezzoSession({
         width: 160px;
         height: 44px;
         padding: 0 16px;
-        border: 1px solid rgba(243, 235, 222, 0.3);
+        border: 1px solid color-mix(in srgb, var(--color-text) 30%, transparent);
         background: var(--color-bg);
         /* Its own layer: without it, repainting the opaque button over the
            animated glow every frame slowed the ring enough to show under
            load (tests/monitoring-presentation.spec.js, live region). */
         will-change: transform;
-        color: #F3EBDE;
+        color: var(--color-text);
         font-family: var(--font-body);
         font-size: 14px;
         font-weight: var(--weight-medium);
       }
       .pip-screen-monitoring[data-size-band="expanded"] .pip-control-btn-stop:hover {
-        border-color: rgba(243, 235, 222, 0.6);
-        background: color-mix(in srgb, #F3EBDE 6%, var(--color-bg));
+        border-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+        background: color-mix(in srgb, var(--color-text) 6%, var(--color-bg));
       }
-      .pip-screen-monitoring[data-size-band="expanded"] .pip-control-btn-stop:active { background: color-mix(in srgb, #F3EBDE 12%, var(--color-bg)); }
+      .pip-screen-monitoring[data-size-band="expanded"] .pip-control-btn-stop:active { background: color-mix(in srgb, var(--color-text) 12%, var(--color-bg)); }
       .pip-screen-monitoring[data-size-band="expanded"] .pip-control-icon-stop { width: 9px; height: 9px; }
       .pip-screen-monitoring[data-size-band="expanded"] .pip-control-label { display: inline; }
       /* ── Compact and Mini controls (2026-11-17) ──
@@ -2927,7 +2927,7 @@ export function createMezzoSession({
         position: absolute;
         inset: 0;
         z-index: 1;
-        background: rgba(0, 0, 0, 0.6);
+        background: color-mix(in srgb, var(--color-shadow) 60%, transparent);
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.1s ease;
@@ -2940,9 +2940,9 @@ export function createMezzoSession({
         width: auto;
         height: 44px;
         padding: 0 16px;
-        border: 1px solid rgba(243, 235, 222, 0.3);
+        border: 1px solid color-mix(in srgb, var(--color-text) 30%, transparent);
         background: var(--color-bg);
-        color: #F3EBDE;
+        color: var(--color-text);
         font-family: var(--font-body);
         font-size: 14px;
         font-weight: var(--weight-medium);
@@ -2964,10 +2964,10 @@ export function createMezzoSession({
         pointer-events: auto;
       }
       .pip-screen-monitoring:not([data-size-band="expanded"]) .pip-control-btn-stop:hover {
-        border-color: rgba(243, 235, 222, 0.6);
-        background: color-mix(in srgb, #F3EBDE 6%, var(--color-bg));
+        border-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+        background: color-mix(in srgb, var(--color-text) 6%, var(--color-bg));
       }
-      .pip-screen-monitoring:not([data-size-band="expanded"]) .pip-control-btn-stop:active { background: color-mix(in srgb, #F3EBDE 12%, var(--color-bg)); }
+      .pip-screen-monitoring:not([data-size-band="expanded"]) .pip-control-btn-stop:active { background: color-mix(in srgb, var(--color-text) 12%, var(--color-bg)); }
       @media (prefers-reduced-motion: reduce) {
         .pip-control-btn,
         .pip-screen-monitoring:not([data-size-band="expanded"]) .pip-control-btn-stop,
@@ -3249,7 +3249,7 @@ export function createMezzoSession({
         font-size: 48px;
         font-weight: var(--weight-regular);
         line-height: 1;
-        color: #F3EBDE;
+        color: var(--color-text);
       }
       .pip-screen-calibrating .pip-calibrating-visual,
       .pip-screen-creating .pip-calibrating-visual { margin-top: var(--space-4); }
@@ -3257,7 +3257,7 @@ export function createMezzoSession({
       .pip-screen-creating .pip-calibrating-hint {
         margin-top: var(--space-2);
         min-height: calc(12px * 1.45);
-        color: #B0AB9E;
+        color: var(--color-text-muted);
       }
       .pip-calibrating-cancel { bottom: var(--footer-inset); }
 

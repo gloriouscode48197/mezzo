@@ -89,7 +89,18 @@
     // buttons, 16px apart; every control at least 24px tall.
     shadow.innerHTML = `
       <style>
-        :host { all: initial; }
+        :host {
+          all: initial;
+          /* Lantern colors, mirroring design-tokens/mezzo-tokens.css (this
+             banner runs in the meeting page and can't load Mezzo's
+             stylesheet). Keep them in step with the tokens. */
+          --color-bg: #2D2E31;          /* --color-bg, charcoal */
+          --color-text: #F3EBDE;        /* --color-text, cream */
+          --color-text-muted: #B0AB9E;  /* --color-text-muted */
+          --color-link: #CEE2C4;        /* --color-link, sage (focus ring) */
+          --color-btn-primary-text: #2D2E31; /* --color-btn-primary-text, charcoal on cream */
+          --color-shadow: #000000;      /* --color-shadow */
+        }
         .card {
           display: flex;
           align-items: flex-start;
@@ -97,12 +108,12 @@
           width: 320px;
           box-sizing: border-box;
           padding: 16px;
-          background: #2D2E31;
-          border: 1px solid rgba(243, 235, 222, 0.12);
+          background: var(--color-bg);
+          border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
           border-radius: 8px;
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+          box-shadow: 0 12px 32px color-mix(in srgb, var(--color-shadow) 45%, transparent);
           font-family: "Mezzo Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-          color: #F3EBDE;
+          color: var(--color-text);
           -webkit-font-smoothing: antialiased;
         }
         .body { flex: 1; min-width: 0; }
@@ -117,7 +128,7 @@
           margin: 4px 0 0;
           font-size: 13px;
           line-height: 18px;
-          color: #B0AB9E;
+          color: var(--color-text-muted);
         }
         .actions {
           display: flex;
@@ -131,21 +142,21 @@
           padding: 7px 16px;
           border: none;
           border-radius: 3px;
-          background: #F3EBDE;
-          color: #2D2E31;
+          background: var(--color-text);
+          color: var(--color-btn-primary-text);
           font-size: 13px;
           font-weight: 500;
         }
-        .btn-start:hover { background: #F3EBDE; } /* never dimmed: cream stays cream */
+        .btn-start:hover { background: var(--color-text); } /* never dimmed: cream stays cream */
         .btn-dismiss {
           min-height: 24px;
           padding: 4px 0;
           border: none;
           background: none;
-          color: #B0AB9E;
+          color: var(--color-text-muted);
           font-size: 13px;
         }
-        .btn-dismiss:hover { color: #F3EBDE; }
+        .btn-dismiss:hover { color: var(--color-text); }
         .btn-close {
           flex-shrink: 0;
           display: flex;
@@ -158,9 +169,9 @@
           border: none;
           border-radius: 3px;
           background: none;
-          color: #B0AB9E;
+          color: var(--color-text-muted);
         }
-        .btn-close:hover { color: #F3EBDE; background: rgba(243, 235, 222, 0.08); }
+        .btn-close:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 8%, transparent); }
         /* Hit areas at least 44×44 (Lantern D1): an invisible ::before,
            centered on each button, carries what the visible button doesn't. */
         .btn-start, .btn-dismiss, .btn-close { position: relative; }
@@ -173,7 +184,7 @@
           right: min(0px, calc((100% - 44px) / 2));
         }
         button:focus-visible {
-          outline: 2px solid #CEE2C4;
+          outline: 2px solid var(--color-link);
           outline-offset: 2px;
         }
       </style>

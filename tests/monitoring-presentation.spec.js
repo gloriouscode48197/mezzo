@@ -29,6 +29,7 @@
 
 import { test, expect } from '@playwright/test';
 import { openCompanion } from './support/open-companion.js';
+import { normalizeColor } from './support/normalize-color.js';
 import { installLevelDriver, setLevelDb, rangeBoundsDb } from './support/drive-level.js';
 import { edgeForBandExtent, edgeForExtent, largestClearCircle, scaledBand, DEFAULT_RING_SETTINGS } from '../src/range-ring.js';
 
@@ -68,7 +69,9 @@ const expectedEdge = (boxes) => {
 const glowReach = (r) => (10 + 38 / 2) * r.glowScale;
 const ICON = 'rgb(176, 171, 158)';       // #B0AB9E
 const BG = 'rgb(45, 46, 49)';             // --color-bg, #2D2E31
-const OVERLAY = 'rgba(0, 0, 0, 0.6)';      // Compact and Mini, behind the controls
+const OVERLAY = 'rgba(0, 0, 0, 0.6)';
+/** A computed color, translucent ones read as rgba() (color-mix() computes to color(srgb …)). */
+const cssColor = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop).then(normalizeColor);      // Compact and Mini, behind the controls
 const CREAM = 'rgb(243, 235, 222)';      // #F3EBDE
 const SIZES = { mini: { width: 280, height: 110 }, compact: { width: 220, height: 220 }, expanded: { width: 382, height: 512 } };
 const SAGE = 'rgb(206, 226, 196)';       // --color-link
@@ -634,7 +637,7 @@ test.describe('Monitoring presentation: controls by size band', () => {
       await expect.poll(async () => (await controlsState(pipPage)).stop.opacity).toBe('1');
       await expect.poll(async () => (await controlsState(pipPage)).overlay.opacity).toBe('1');
       const st = await controlsState(pipPage);
-      expect(st.overlay.bg).toBe(OVERLAY);
+      expect(normalizeColor(st.overlay.bg)).toBe(OVERLAY);
       expect([st.overlay.left, st.overlay.top, st.overlay.width, st.overlay.height]).toEqual([0, 0, size.width, size.height]);
       // Stop: labeled, 44px tall, solid, centered over the ring, above the overlay.
       expect(st.stopForm).toBe('labeled');
@@ -901,11 +904,11 @@ test.describe('Monitoring presentation: hover, pressed and focus', () => {
 
       await hoverCenter(pipPage, btn);
       await expect(btn).toHaveCSS('color', CREAM);
-      await expect(btn).toHaveCSS('background-color', 'rgba(243, 235, 222, 0.1)');
+      await expect.poll(() => cssColor(btn, 'background-color')).toBe('rgba(243, 235, 222, 0.1)');
       await expect(btn).toHaveCSS('cursor', 'pointer');
 
       await pipPage.mouse.down();
-      await expect(btn).toHaveCSS('background-color', 'rgba(243, 235, 222, 0.16)');
+      await expect.poll(() => cssColor(btn, 'background-color')).toBe('rgba(243, 235, 222, 0.16)');
       // Release away from the button, so the press doesn't click it.
       await pipPage.mouse.move(-10, -10);
       await pipPage.mouse.up();
@@ -926,7 +929,7 @@ test.describe('Monitoring presentation: hover, pressed and focus', () => {
     const stop = monitoringScreen.locator('.pip-control-btn-stop');
     await expect(stop).toHaveCSS('background-color', BG); // solid, so the glow never shows through
     await hoverCenter(pipPage, stop);
-    await expect(stop).toHaveCSS('border-top-color', 'rgba(243, 235, 222, 0.6)');
+    await expect.poll(() => cssColor(stop, 'border-top-color')).toBe('rgba(243, 235, 222, 0.6)');
     const hoverBg = await stop.evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(hoverBg).not.toBe(BG);
     await pipPage.mouse.down();

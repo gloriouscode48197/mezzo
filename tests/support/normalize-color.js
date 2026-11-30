@@ -17,3 +17,8 @@ export function normalizeColor(computed) {
   const a = m[4] === undefined ? 1 : Math.round(Number(m[4]) * 1000) / 1000;
   return a === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${a})`;
 }
+
+/** The same, for every color(srgb …) inside a longer value (a box-shadow). */
+export function normalizeColorsIn(value) {
+  return value.replace(/color\(srgb [^)]*\)/g, (c) => normalizeColor(c));
+}

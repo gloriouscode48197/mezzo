@@ -21,7 +21,7 @@ import { openCompanion } from './support/open-companion.js';
 import { recalibrateFromSelector } from './support/recalibrate-from-selector.js';
 import { createNewProfileFromSelector } from './support/create-new-profile-from-selector.js';
 import { reachReadyAfterSessionCalibration } from './support/reach-ready-after-calibration.js';
-import { normalizeColor } from './support/normalize-color.js';
+import { normalizeColor, normalizeColorsIn } from './support/normalize-color.js';
 import { completeCalibrationSteps } from './support/complete-calibration-steps.js';
 
 async function waitForCapture(pipPage) {
@@ -573,7 +573,7 @@ test.describe('Companion: toast styling completeness (2026-08-20)', () => {
     expect(style.fontSize).toBe('13px');
     expect(style.fontWeight).toBe('400');
     expect(style.padding).toBe('6px 14px 6px 10px');
-    expect(style.boxShadow).toBe('rgba(0, 0, 0, 0.45) 0px 8px 24px 0px');
+    expect(normalizeColorsIn(style.boxShadow)).toBe('rgba(0, 0, 0, 0.45) 0px 8px 24px 0px');
     // The 12px sage check, before the text, 8px apart, hidden from screen readers.
     const icon = await pipPage.locator('.pip-toast-icon').evaluate((el) => { const r = el.getBoundingClientRect(); return { w: r.width, color: getComputedStyle(el).color, hidden: el.getAttribute('aria-hidden'), right: r.right }; });
     const textLeft = await pipPage.locator('.pip-toast-text').evaluate((el) => el.getBoundingClientRect().left);

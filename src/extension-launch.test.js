@@ -196,7 +196,10 @@ describe('extension: meeting banner', () => {
     for (const c of ['#2D2E31', '#B0AB9E', '#F3EBDE']) assert.ok(src.includes(c), c);
     // Chartreuse is reserved for the nudge (Outside range): never buttons or UI chrome.
     for (const c of ['#dede65', '#e6e68a']) assert.ok(!src.toLowerCase().includes(c), `no ${c} in the banner`);
-    assert.match(src, /\.btn-start \{[^}]*background: #F3EBDE;[^}]*color: #2D2E31;/);
+    // The banner defines the Lantern colors once (D4) and uses them.
+    assert.match(src, /--color-text: #F3EBDE;/);
+    assert.match(src, /--color-btn-primary-text: #2D2E31;/);
+    assert.match(src, /\.btn-start \{[^}]*background: var\(--color-text\);[^}]*color: var\(--color-btn-primary-text\);/);
     assert.match(src, /border-radius: 3px/);
     for (const old of ['Georgia', '#C4593A', '#F0EBE2', '#AE4D31', '100px']) assert.ok(!src.includes(old), old);
   });

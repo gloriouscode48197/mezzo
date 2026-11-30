@@ -21,6 +21,8 @@
 }
 
 :root {
+  /* These mirror design-tokens/mezzo-tokens.css (same names, same values).
+     Keep them in step with the tokens. */
   --color-bg: #2D2E31;        /* charcoal */
   --color-text: #F3EBDE;      /* cream */
   --color-text-muted: #B0AB9E;
