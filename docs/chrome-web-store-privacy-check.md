@@ -25,7 +25,7 @@ Checked against the code on branch `v4` on 2026-11-13, then the gaps were fixed 
   - names Vercel as the host
 - **Extension:**
   - The `storage` permission is removed, and with it the developer address override and the popup's Settings link and panel. The manifest now has no `permissions` key, only `host_permissions` for the Mezzo site.
-  - The version stays **1.0.6**: nothing at 1.0.6 has been published to the store, so no bump is required.
+  - The version stays **1.0.6**: nothing at 1.0.6 has been published to the store, so no bump is required. (1.0.6 was uploaded later; the Lantern drift fixes, which change the popup and the Meet prompt, ship as **1.0.7**, 2026-11-30.)
 - **Tests:** `src/privacy-settings.test.js`, `tests/privacy-settings.spec.js`, and updated extension and privacy-page tests.
 
 ## Fixed since the check (2026-11-15)
@@ -351,20 +351,20 @@ Two suggestions:
 
 ## 6. Packaging
 
-The manifest version is **1.0.6** (`extension/manifest.json:4`).
+The manifest version is **1.0.7** (`extension/manifest.json:4`): 1.0.6 is already uploaded, and the store needs a higher version for each upload.
 
 The `extension/` folder has 19 files: the manifest, the background script, 2 content scripts, 5 `lib/` modules, the popup's HTML, CSS and JS, 2 fonts with their license, and 4 icons. There are no tests or developer files inside it.
 
 To build the zip with `manifest.json` at the top level, zip the folder's **contents**, not the folder:
 
 ```bash
-cd extension && zip -r ../mezzo-extension-1.0.6.zip . -x '.*' && cd ..
+cd extension && zip -r ../mezzo-extension-1.0.7.zip . -x '.*' && cd ..
 ```
 
 To check it before uploading (the first line of the listing should show `manifest.json` with no folder prefix):
 
 ```bash
-unzip -l mezzo-extension-1.0.6.zip
+unzip -l mezzo-extension-1.0.7.zip
 ```
 
-Not created yet, as you asked.
+Built 2026-11-30, at the repository's top level (not committed).

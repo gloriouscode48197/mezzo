@@ -91,7 +91,7 @@ describe('extension: no second Mezzo', () => {
     assert.deepEqual(manifest.host_permissions, ['https://mezzo-one.vercel.app/*']);
     // No "storage" (or any other) permission: nothing is kept (2026-11-13).
     assert.equal(manifest.permissions, undefined);
-    assert.equal(manifest.version, '1.0.6');
+    assert.equal(manifest.version, '1.0.7');
     // Detection still runs on all three platforms, in every frame (unchanged).
     const detect = manifest.content_scripts.find((c) => c.js.includes('content-scripts/meeting-detect.js'));
     assert.deepEqual(detect.matches, [
@@ -243,9 +243,9 @@ describe('extension: meeting banner', () => {
 
 describe('extension manifest', () => {
   const manifest = JSON.parse(readFileSync(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
-  it('is named "Mezzo: Meeting Volume Reminder" (no em dash), version 1.0.6, no API permissions', () => {
+  it('is named "Mezzo: Meeting Volume Reminder" (no em dash), version 1.0.7, no API permissions', () => {
     assert.equal(manifest.name, 'Mezzo: Meeting Volume Reminder');
-    assert.equal(manifest.version, '1.0.6');
+    assert.equal(manifest.version, '1.0.7');
     assert.equal(manifest.permissions, undefined);
     assert.deepEqual(manifest.host_permissions, ['https://mezzo-one.vercel.app/*']);
     assert.ok(!JSON.stringify(manifest).includes('<all_urls>'));
