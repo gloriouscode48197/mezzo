@@ -828,3 +828,37 @@ test.describe('Companion: selector section grouping and trigger accessible name 
     await expect(trigger).toHaveAccessibleName('Speaking profile: Temporary profile');
   });
 });
+
+test.describe('Companion: selector row icons on touch (Lantern D11, 2026-11-30)', () => {
+  const PROFILES = [{ id: 'p-kitchen', name: 'Kitchen', speakingDb: -30, spreadDb: 4, calibratedTs: 100, peakDb: 2 }];
+
+  test('on a touch device (no hover), each row shows its Recalibrate and Delete icons without hovering', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true, isMobile: false });
+    const page = await context.newPage();
+    await page.addInitScript((p) => localStorage.setItem('mezzoProfiles', JSON.stringify(p)), PROFILES);
+    const pipPage = await openCompanion(page, context);
+    expect(await pipPage.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+    await pipPage.locator('.pip-ready-selector-trigger').click();
+    const panel = pipPage.locator('.pip-ready-selector-panel');
+    await expect(panel).toBeVisible();
+    await pipPage.mouse.move(0, 0); // nothing hovered
+    for (const name of ['Recalibrate Kitchen', 'Delete Kitchen profile']) {
+      await expect(panel.getByRole('button', { name })).toHaveCSS('opacity', '1');
+    }
+    await context.close();
+  });
+
+  test('with a mouse, the icons stay hidden until the row is hovered', async ({ page, context }) => {
+    await page.addInitScript((p) => localStorage.setItem('mezzoProfiles', JSON.stringify(p)), PROFILES);
+    const pipPage = await openCompanion(page, context);
+    expect(await pipPage.evaluate(() => matchMedia('(hover: none)').matches)).toBe(false);
+    await pipPage.locator('.pip-ready-selector-trigger').click();
+    const panel = pipPage.locator('.pip-ready-selector-panel');
+    await expect(panel).toBeVisible();
+    await pipPage.mouse.move(0, 0);
+    const icon = panel.getByRole('button', { name: 'Delete Kitchen profile' });
+    await expect(icon).toHaveCSS('opacity', '0');
+    await panel.locator('.pip-ready-selector-row', { hasText: 'Kitchen' }).hover();
+    await expect(icon).toHaveCSS('opacity', '1');
+  });
+});

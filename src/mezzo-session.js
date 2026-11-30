@@ -2154,6 +2154,11 @@ export function createMezzoSession({
       .pip-ready-selector-row-action:focus-visible {
         opacity: 1;
       }
+      /* Touch has no hover, so the icons are always shown there (Lantern
+         D11, 2026-11-30). A mouse still reveals them on hover. */
+      @media (hover: none) {
+        .pip-ready-selector-row-action { opacity: 1; }
+      }
       .pip-ready-selector-row-action:hover,
       .pip-ready-selector-row-action:focus-visible {
         color: color-mix(in srgb, var(--color-text-soft) 92%, transparent);
