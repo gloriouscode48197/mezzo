@@ -2,6 +2,12 @@
 
 Ideas and small changes that aren't designed or built yet. Not canonical: `docs/product-experience.md` describes what's shipped. Move an item out of here once it's built.
 
+## Glow rate (Lantern D10)
+
+**Problem.** Lantern says the Outside range band changes no more than three times a second. Measured 2026-11-30 with the real engine (`src/glow-rate.test.js`): 200ms just over the end of range, then 250ms of quiet, repeated, changes it 5 times in one second (4 with normal speech between). The dwell (150ms to show) and grace (200ms to hide) are each shorter than a third of a second, so a voice hovering at the line can toggle faster than the rule.
+
+**Options.** Longer dwell or grace (the band would show or hide later), a minimum time between changes, or relaxing the rule in Lantern. Undecided; the test's two searches are `todo` until then. Any timing change waits for the study to end (Companion freeze).
+
 ## Toasts: lead with the verb
 
 **Problem.** Toasts show for about 2 seconds, and the current strings put the verb last (`Profile “Kitchen” deleted`), so people may miss what happened.

@@ -1,6 +1,6 @@
 # Lantern drift fixes
 
-Status: ready to build. Written 2026-11-30 from the Lantern design system's drift log.
+Status: **Implemented and live** (2026-11-30). Built on `lantern-drift-fixes` (`f58d9bc` Step 0, `9389ccb` D1 to `27b45ac` D12), pushed to `v4` and `main` as `b0eeb89` at 4:40pm Eastern with Gloria's approval, mid-study (one tester signed up, no check-ins yet). Extension 1.0.7 carries D1, D4 and D12 to the store. See "Outcome" at the end. Written 2026-11-30 from the Lantern design system's drift log.
 Owner: Gloria (design decisions are made; this spec is for building them).
 
 ## Why
@@ -136,3 +136,13 @@ Update `src/extension-popup.test.js` (lines 58 and 182). Check the popup at 280p
 - Before-and-after screenshots for every screen a fix touched: Welcome, calibration prep, Ready with the selector open, each decision screen, the toast, monitoring at Mini, Compact and Expanded (rest and revealed), the popup's four states, the Meet prompt, the Running page.
 - `CLAUDE.md` and `docs/product-experience.md` match the new values.
 - A short summary for Gloria: what changed, anything that needed her call, and the final hit-area table.
+
+## Outcome (2026-11-30)
+
+- **Audit:** before, 91 controls had a clickable area under 44×44; after, every reachable control is 44×44 or larger and no two overlap. The only rows under 44 are Stop at rest in Mini and Compact (hidden until revealed, by design) and the three controls behind the open profile menu. Run it with `HIT_AREA_AUDIT=1`; add `AUDIT_SHOTS=<folder>` to save a screenshot of each screen (`e64cefe`).
+- **D1 decisions (Gloria):** the Ready menu's rows are 44px tall and select from anywhere in the row; the row's two icons sit 18px apart; the name field is 44px tall; the Privacy outline's links are 44px tall.
+- **D10, open:** the rule doesn't hold. 200ms just over the end of range, then 250ms of quiet, repeated, changes the band 5 times in one second (4 with normal speech between). The timing is unchanged; `src/glow-rate.test.js` marks the two searches `todo`, so they report without failing, and pins the worst case. Waiting on Gloria (`docs/backlog.md`, "Glow rate").
+- **D12, one addition:** each line of the popup's note is its own block (`popup.js`, `.note > span`), so the new line wraps balanced at 280px ("Mezzo only measures volume." / "Nothing you say is recorded.") instead of leaving "say is recorded." alone.
+- **Not in the spec, done with it:** the Companion's tokens link moved from `?v=17` to `?v=19` with the pages (D3); `--color-on-accent` in the Meet prompt became `--color-btn-primary-text`, since the chartreuse guard forbids the accent name in extension files (D4).
+- **Tests:** 567 unit tests plus 2 todo, 370 browser tests (17 skipped), on `b0eeb89`.
+

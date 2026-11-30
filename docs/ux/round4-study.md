@@ -211,6 +211,7 @@ Mezzo sends nothing itself. The values ride in the form link's query string, and
 - **Check-in card is filled but lighter than Start monitoring:** it should be noticed after a call without competing with the main action, and chartreuse stays reserved for the over-range band.
 - **Open check-in on the "Companion closed" page ends the call:** choosing to check in means the call is over, so Reopen shouldn't resume a finished session.
 - **Open Mezzo uses the extension's launcher when installed:** the same window size and placement, and never a second Mezzo tab.
+- **Lantern drift fixes shipped mid-study (2026-11-30, 4:40pm Eastern):** larger click areas everywhere, taller profile-menu rows with the icons spaced out, a lighter toast with 3px corners, a few labels 1 to 2px larger, and the popup's full privacy line (extension 1.0.7). Monitoring, the ring, the glow, its timing and calibration are unchanged. Shipped at Gloria's call because only one tester had signed up and no check-ins had come in, so no earlier sessions are affected; testers are all Eastern, and an open page keeps its version until reloaded.
 - **Extension host permission narrowed to the Mezzo site (1.0.6):** detection runs from the content script's own matches, so broader host access wasn't needed. Less access means a shorter install warning.
 
 ---
@@ -233,6 +234,8 @@ Mezzo sends nothing itself. The values ride in the form link's query string, and
 ## 8. Open items and the future list
 
 - **Real Meet call with extension 1.0.6** on the v4 preview, before switching production.
+- **Extension 1.0.7** (the popup's full privacy line, larger click areas) uploaded for review 2026-11-30 or later; until it's approved, testers' popups show the shorter line.
+- **Glow rate (Lantern D10):** the band can change 5 times a second, Lantern says 3. Undecided; see `docs/backlog.md`.
 - **A "Try again" button when the noisy-room tip shows**, so a tester can recalibrate on the spot after moving closer to the mic instead of finding Recalibrate later.
 - **Per-mic calibrations:** profiles measured with one microphone drift when used with another. See `docs/prd/mic-and-distance-mismatch.md` (Proposed, not built).
 - **Narrow the extension's content-script matches** (`meet.google.com`, `*.zoom.us`, `teams.microsoft.com`, `teams.live.com`) once real Zoom and Teams calls confirm which hosts the meeting pages actually use.
