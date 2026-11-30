@@ -2036,7 +2036,7 @@ export function createMezzoSession({
         background: none;
         border: none;
         font-family: var(--font-body);
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: var(--weight-medium);
         color: var(--color-link);
         text-align: center;
@@ -2131,7 +2131,7 @@ export function createMezzoSession({
       }
       .pip-ready-selector-row-note {
         font-family: var(--font-body);
-        font-size: 10px;
+        font-size: 12px;
         color: color-mix(in srgb, var(--color-text-muted) 90%, var(--color-text)); /* 5.1:1 on the menu panel, 4.5:1 on a hovered row */
         padding: 0 14px 6px;
         margin: -6px 0 0;
@@ -2637,7 +2637,7 @@ export function createMezzoSession({
       }
       .pip-creating-text {
         font-family: var(--font-body);
-        font-size: 12.5px;
+        font-size: 12px; /* overridden: as a .pip-h1 heading it shows at 20px */
         color: color-mix(in srgb, var(--color-text-soft) 85%, transparent);
         text-align: center;
         margin: 0;
