@@ -99,6 +99,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 44px; /* Lantern D1 */
+  box-sizing: border-box;
   padding: 12px 14px;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -127,7 +129,12 @@
 }
 .outline-sublist { padding-left: 14px; }
 .outline-link {
-  display: block;
+  /* 44px tall (Lantern D1, approved 2026-11-30): the links stack with no
+     gap, so their own padding is the hit area. */
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
   padding: 6px 0 6px 14px;
   margin-left: -1px;
   border-left: 2px solid transparent;

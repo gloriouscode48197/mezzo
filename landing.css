@@ -455,6 +455,16 @@ body {
 }
 .running-reopen-btn:hover { background: color-mix(in srgb, var(--color-text) 88%, var(--color-bg)); }
 .running-reopen .running-done { margin-top: 0; }
+/* Hit areas at least 44×44 (Lantern D1); see design-tokens/mezzo-tokens.css. */
+:where(.running-close, .running-reopen-btn) { position: relative; }
+:where(.running-close, .running-reopen-btn)::before {
+  content: '';
+  position: absolute;
+  top: min(0px, calc((100% - 44px) / 2));
+  bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2));
+  right: min(0px, calc((100% - 44px) / 2));
+}
 
 /* Round 4 study check-in on the page (2026-11-10; every view 2026-11-11):
    on the cream running page and the dark home page alike, from the

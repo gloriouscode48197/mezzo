@@ -99,6 +99,17 @@ function measureInPage({ rootSel, shadow }) {
       transparent: ancestorHidden,
     });
   }
+  // A clickable area that reaches into the Range Ring's circle.
+  const ring = scope.querySelector && scope.querySelector('.mezzo-ring');
+  if (ring) {
+    const rr = ring.getBoundingClientRect();
+    const cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2, rad = rr.width / 2;
+    for (const o of out) {
+      const c = o.clickable; if (!c) continue;
+      const nx = Math.max(c.left, Math.min(cx, c.right)), ny = Math.max(c.top, Math.min(cy, c.bottom));
+      if (Math.hypot(nx - cx, ny - cy) < rad - 0.5) o.coversRing = true;
+    }
+  }
   // Overlaps between clickable areas (more than half a pixel each way).
   for (let i = 0; i < out.length; i++) {
     for (let j = i + 1; j < out.length; j++) {
@@ -131,7 +142,7 @@ test.afterAll(() => {
   const meets = (r) => (r.clickable && r.clickable.width >= 43.5 && r.clickable.height >= 43.5 ? 'yes' : 'no');
   const lines = ['| Screen | Control | Visible | Clickable | Meets 44 | Notes |', '|---|---|---|---|---|---|'];
   for (const r of rows) {
-    const notes = [r.transparent ? 'hidden (opacity 0)' : '', r.overlaps ? `overlaps ${r.overlaps.join(', ')}` : ''].filter(Boolean).join('; ');
+    const notes = [r.transparent ? 'hidden (opacity 0)' : '', r.overlaps ? `overlaps ${r.overlaps.join(', ')}` : '', r.coversRing ? 'covers the ring' : ''].filter(Boolean).join('; ');
     lines.push(`| ${r.screen} | ${r.name.replace(/\|/g, '/')} | ${fmt(r.visible)} | ${fmt(r.clickable)} | ${meets(r)} | ${notes} |`);
   }
   fs.writeFileSync(path.join(dir, 'hit-area-audit.md'), lines.join('\n') + '\n');
@@ -294,6 +305,12 @@ test.describe('Hit-area audit', () => {
     await page.reload();
     await page.locator('.outline-summary').click();
     await record(page, 'Privacy (narrow), outline open', 'body');
+  });
+
+  test('website: study page (With Mezzo)', async ({ page }) => {
+    await page.goto('/study/?study=R4-01');
+    await expect(page.locator('h2', { hasText: 'Try Mezzo on your calls' })).toBeVisible();
+    await record(page, 'Study page', 'body');
   });
 
   test('extension popup, all four states', async ({ browser }) => {

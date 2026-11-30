@@ -2997,8 +2997,8 @@ export function createMezzoSession({
            C. Decision (result, M1, M2, M3, Delete): the slate bar, then
               heading → 8 → subtext, 24, the buttons (16 apart, column
               width), the whole stack centered below the bar.
-         Hit areas: every control at least 24px tall (from padding), with
-         at least 16px of clear space between adjacent hit areas.
+         Hit areas: every control's clickable area at least 44×44, none
+         overlapping (see "Hit areas at least 44×44" below).
          ════════════════════════════════════════════════════════════════ */
       /* --space-1 … --space-6 come from design-tokens/mezzo-tokens.css. */
       :root {
@@ -3303,9 +3303,9 @@ export function createMezzoSession({
       .pip-decision-form > .pip-decision-actions { max-width: calc(100% - 2 * var(--space-6)); }
       .pip-decision-tip { margin: 0; }
 
-      /* ── Hit areas: every control at least 24px tall (padding, not
-         bigger text), with at least 16px of clear space between adjacent
-         hit areas. Text links get their height from padding. ── */
+      /* ── Text links: 24px tall visibly, from padding (not bigger text),
+         16px clear of the control next to them. Their clickable area is
+         44×44: see "Hit areas at least 44×44" below. ── */
       .pip-text-btn,
       .pip-ready-contextual-link,
       .pip-ready-selector-footer-action {
@@ -3327,6 +3327,69 @@ export function createMezzoSession({
       /* Ready: the link or note under the dropdown, 16px clear (12 asked
          for, but 16 is the floor between hit areas), then 24 to Start. */
       .pip-screen-ready > .pip-ready-contextual-actions { margin-top: var(--space-4); }
+
+      /* ── Hit areas at least 44×44 (Lantern D1, 2026-11-30). The visible
+         control keeps its size; an invisible ::before, centered on it,
+         carries the rest of the clickable area. min(0px, …) leaves a side
+         that is already 44 or more alone. :where() keeps the position rule
+         at zero specificity, so a control placed with position:absolute
+         (Cancel on the listening screens, the monitoring controls) stays
+         absolute. No two of these areas overlap (tests/rhythm.spec.js). ── */
+      :where(.pip-text-btn, .pip-ready-contextual-link, .pip-inline-link,
+        .pip-intro-primary-btn, .pip-decision-primary-btn, .pip-decision-secondary-btn,
+        .pip-ready-start-btn, .pip-ready-selector-footer-action, .pip-study-card-open) { position: relative; }
+      :where(.pip-text-btn, .pip-ready-contextual-link, .pip-inline-link,
+        .pip-intro-primary-btn, .pip-decision-primary-btn, .pip-decision-secondary-btn,
+        .pip-ready-start-btn, .pip-study-card-open, .pip-control-btn)::before {
+        content: '';
+        position: absolute;
+        top: min(0px, calc((100% - 44px) / 2));
+        bottom: min(0px, calc((100% - 44px) / 2));
+        left: min(0px, calc((100% - 44px) / 2));
+        right: min(0px, calc((100% - 44px) / 2));
+      }
+      /* Cancel in the Decision bar: the bar's full 44px (its 43px row and
+         the 1px line under it), so the window's top edge doesn't clip it. */
+      .pip-decision-bar :where(.pip-text-btn)::before { top: -9.5px; bottom: -10.5px; }
+      /* Create new profile, the selector's footer: its area reaches up to
+         the divider above it (6px margin, the 1px line, 6px margin) and
+         down to the panel's 6px padding, so it never covers the last row:
+         13 + 25 + 6 = 44. */
+      .pip-ready-selector-footer-action { min-height: 25px; }
+      /* The profile menu (approved 2026-11-30): rows are 44px tall, and the
+         whole row selects it, not just the name: the label's area reaches
+         the row's left edge, top and bottom, and stops 1px short of the
+         first icon's area. The two icons sit 18px apart (the row's 10px
+         gap plus 8), so each gets a 44×44 area that touches but never
+         covers the other's. */
+      .pip-ready-selector-row { min-height: 44px; }
+      .pip-ready-selector-row-label { position: relative; }
+      .pip-ready-selector-row-label::before {
+        content: '';
+        position: absolute;
+        top: min(0px, calc((100% - 44px) / 2));
+        bottom: min(0px, calc((100% - 44px) / 2));
+        left: -14px;
+        right: 0;
+      }
+      .pip-ready-selector-row-action { position: relative; }
+      .pip-ready-selector-row-action + .pip-ready-selector-row-action { margin-left: 8px; }
+      .pip-ready-selector-row-action::before {
+        content: '';
+        position: absolute;
+        inset: -9px;
+      }
+      /* The name field (approved 2026-11-30): an input can't take an
+         invisible area, so it is 44px tall itself. */
+      .pip-name-input { min-height: 44px; }
+      .pip-ready-selector-footer-action::before {
+        content: '';
+        position: absolute;
+        top: -13px;
+        bottom: -6px;
+        left: 0;
+        right: 0;
+      }
 
       /* Monitoring's controls: see "Monitoring, by size band" above. */
     `;

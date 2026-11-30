@@ -161,6 +161,17 @@
           color: #B0AB9E;
         }
         .btn-close:hover { color: #F3EBDE; background: rgba(243, 235, 222, 0.08); }
+        /* Hit areas at least 44×44 (Lantern D1): an invisible ::before,
+           centered on each button, carries what the visible button doesn't. */
+        .btn-start, .btn-dismiss, .btn-close { position: relative; }
+        .btn-start::before, .btn-dismiss::before, .btn-close::before {
+          content: '';
+          position: absolute;
+          top: min(0px, calc((100% - 44px) / 2));
+          bottom: min(0px, calc((100% - 44px) / 2));
+          left: min(0px, calc((100% - 44px) / 2));
+          right: min(0px, calc((100% - 44px) / 2));
+        }
         button:focus-visible {
           outline: 2px solid #CEE2C4;
           outline-offset: 2px;
