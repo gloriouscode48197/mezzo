@@ -933,12 +933,12 @@ test.describe('Accessibility, H1 consistency, and sizing — both result variant
 
     const reference = await readStyle(readyScreen.locator('.pip-ready-heading'));
 
-    // Step 1's prep screen (Create new profile): the same heading family,
-    // weight, tracking and color, at the prep screens' own 22px.
+    // Step 1's prep screen (Create new profile): the same heading as every
+    // other screen, 20px (Lantern D6, 2026-11-30; was 22px).
     await createNewProfileFromSelector(pipPage);
     const prepStyle = await readStyle(pipPage.locator('.pip-screen-prep-room h1'));
-    expect({ ...prepStyle, fontSize: reference.fontSize, lineHeight: reference.lineHeight, letterSpacing: reference.letterSpacing }).toEqual(reference); // tracking is in em, so it scales with the size
-    expect(prepStyle.fontSize).toBe('22px');
+    expect(prepStyle).toEqual(reference);
+    expect(prepStyle.fontSize).toBe('20px');
 
     await completeCalibrationSteps(pipPage);
     await waitForCapture(pipPage);

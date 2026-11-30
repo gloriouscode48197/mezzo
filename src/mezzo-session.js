@@ -3089,13 +3089,9 @@ export function createMezzoSession({
          heading → 8 → body → 24 → I'm ready → Cancel (16 clear between the
          two hit areas: the tap-target floor, as on every screen). */
       .pip-prep-eyebrow { line-height: 1.4; text-align: center; }
-      .pip-screen-prep > .pip-prep-heading {
-        margin-top: var(--space-2);
-        font-size: 22px;
-        font-weight: var(--weight-medium);
-        line-height: 1.25;
-        text-wrap: balance;
-      }
+      /* The shared heading (.pip-h1: 20px, 500, 1.25, heading tracking),
+         like every other screen (Lantern D6, 2026-11-30; was 22px). */
+      .pip-screen-prep > .pip-prep-heading { margin-top: var(--space-2); }
       .pip-prep-heading:focus { outline: none; } /* focused for screen readers, not an interactive control */
       .pip-screen-prep > .pip-prep-body {
         margin-top: var(--space-2);

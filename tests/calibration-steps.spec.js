@@ -200,7 +200,7 @@ test.describe('Calibration steps: first-time setup', () => {
     expect(voice).toEqual(room);
   });
 
-  test('prep screens: eyebrow -> 8 -> heading (22px/500) -> 8 -> body (14px, #B0AB9E, at most 316px) -> 24 -> I\'m ready -> Cancel', async ({ page, context }) => {
+  test('prep screens: eyebrow -> 8 -> heading (20px/500) -> 8 -> body (14px, #B0AB9E, at most 316px) -> 24 -> I\'m ready -> Cancel', async ({ page, context }) => {
     const pip = await openCompanion(page, context);
     await pip.setViewportSize({ width: 380, height: 364 });
     await pip.locator('button:has-text("Create speaking profile")').click();
@@ -226,7 +226,7 @@ test.describe('Calibration steps: first-time setup', () => {
       expect(m.g2).toBe(8);
       expect(m.g3).toBe(24);
       expect(m.g4).toBe(16); // 16 clear between the two hit areas: the tap-target floor
-      expect([m.hSize, m.hWeight]).toEqual(['22px', '500']);
+      expect([m.hSize, m.hWeight]).toEqual(['20px', '500']);
       expect(m.hWrap).toContain('balance');
       expect([m.bSize, m.bColor, m.bMax]).toEqual(['14px', MUTED, '316px']);
       expect(m.bWrap).toContain('balance');
