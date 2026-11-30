@@ -8,6 +8,7 @@ import { test, expect } from '@playwright/test';
 import { openCompanion } from './support/open-companion.js';
 import { installLevelDriver, setLevelDb } from './support/drive-level.js';
 import { completeCalibrationSteps, startRoomStep } from './support/complete-calibration-steps.js';
+import { expectHitAreas } from './support/hit-areas.js';
 
 const LEGACY = { id: 'old', name: 'Home Office', speakingDb: -30, spreadDb: 4, calibratedTs: 1 };
 const CURRENT = { id: 'k', name: 'Kitchen', speakingDb: -30, spreadDb: 4, calibratedTs: 2, peakDb: 2.4, roomNoiseDb: -49 };
@@ -22,28 +23,6 @@ async function seed(page, profiles) {
 }
 const box = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }; });
 const gap = (a, b) => Math.round(b.top - a.bottom);
-
-/** The tap-target rule: every visible control inside `root` is at least
- *  24px tall, with at least 16px of clear space to every other control. */
-async function expectHitAreas(page, root) {
-  const boxes = await page.evaluate((sel) => {
-    const scope = document.querySelector(sel);
-    const els = [...scope.querySelectorAll('button, a[href], input:not([type="radio"]), select, textarea, summary, [role="button"]')];
-    return els
-      .filter((el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && el.offsetParent !== null; })
-      .map((el) => { const r = el.getBoundingClientRect(); return { name: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30), top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; });
-  }, root);
-  expect(boxes.length).toBeGreaterThan(0);
-  for (const b of boxes) expect(b.height, `${b.name} is at least 24px tall`).toBeGreaterThanOrEqual(23.5);
-  for (let i = 0; i < boxes.length; i++) {
-    for (let j = i + 1; j < boxes.length; j++) {
-      const a = boxes[i], b = boxes[j];
-      const dx = Math.max(b.left - a.right, a.left - b.right);
-      const dy = Math.max(b.top - a.bottom, a.top - b.bottom);
-      expect(Math.max(dx, dy), `${a.name} and ${b.name} are at least 16px apart`).toBeGreaterThanOrEqual(15.5);
-    }
-  }
-}
 
 test.describe('Rhythm', () => {
   test('Ready (Single choice): heading, 24, eyebrow → 8 → dropdown → 16 → note, 24, Start → 12 → fine print; one 280px column; centered; balanced without the note', async ({ page, context }) => {
@@ -309,7 +288,9 @@ test.describe('Rhythm', () => {
 
   test('Hit areas on the first-time path: Welcome, Step 1 prep, listening, the new-profile result, and naming', async ({ page, context }) => {
     const pip = await openCompanion(page, context);
-    await pip.setViewportSize({ width: 380, height: 364 });
+    // The Companion's real size (382×512): at the older 380×364 the result
+    // screen doesn't fit, and the window cuts off its last button.
+    await pip.setViewportSize({ width: 382, height: 512 });
     await installLevelDriver(page, { speakingDb: 0 });
     await setLevelDb(page, -40);
     await expectHitAreas(pip, '.pip-screen-welcome');
@@ -384,7 +365,7 @@ test.describe('Rhythm', () => {
     expect(gap(m.sub, m.start)).toBe(16);
     expect(Math.round(m.notNow.left - m.start.right)).toBe(16);
     expect(Math.round(m.card.bottom - m.start.bottom)).toBe(17);
-    for (const b of [m.start, m.notNow, m.close]) expect(b.height).toBeGreaterThanOrEqual(24);
+    await expectHitAreas(page, null, { shadow: true });
     await expect(page.locator('#host >> .btn-close')).toHaveAttribute('aria-label', 'Dismiss');
   });
 });
