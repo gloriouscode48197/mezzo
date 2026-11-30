@@ -37,7 +37,7 @@ These instructions affect your behavior every session and therefore belong here 
 
 Round 4 is live: real testers use production, and production follows `v4`.
 
-* **The Companion is frozen as of `2166f3f`** until the user says the study is over. No visual or behavior changes to the Companion: its screens, copy, sizes, controls, ring, glow, timing or flows. This overrides any backlog item or earlier plan that would change it.
+* **The Companion is frozen as of the Lantern drift fixes** (D1 to D12, `docs/prd/lantern-drift-fixes.md`), which the user chose to ship mid-study on 2026-11-30 (after business hours Eastern); before that it was frozen at `2166f3f`. It stays frozen until the user says the study is over. No visual or behavior changes to the Companion: its screens, copy, sizes, controls, ring, glow, timing or flows. This overrides any backlog item or earlier plan that would change it.
 * **Bug fixes only, and ask first.** Describe the bug and the proposed fix and wait for the user's approval before changing Companion code.
 * **Pushes:** push to `v4` only fixes the user has approved, and only after both `npm test` and `npm run test:pip` pass in full. Read the results before pushing.
 * **Branches (from 2026-11-23):** only `main` and `v4` exist, and they stay at the same commit: push `v4`, then `git push origin v4:main`. Older branches (`v2`, `v3` and others) were deleted and kept as `archive/<name>` tags. Rollback is Vercel's Instant Rollback, not a branch. After the study, Vercel's production branch moves to `main` and `v4` goes away.
