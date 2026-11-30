@@ -1520,7 +1520,7 @@ export function createMezzoSession({
     // under /fonts, never Google Fonts).
     const link = pipDoc.createElement('link');
     link.rel = 'stylesheet';
-    link.href = baseUrl + 'design-tokens/mezzo-tokens.css?v=17';
+    link.href = baseUrl + 'design-tokens/mezzo-tokens.css?v=19';
     const cssReady = new Promise((resolve) => {
       link.onload = resolve;
       link.onerror = resolve;
@@ -2693,7 +2693,7 @@ export function createMezzoSession({
         max-width: calc(100% - 2 * var(--space-3));
         box-sizing: border-box;
         padding: 6px 14px 6px 10px;
-        background: #4A4B4F;
+        background: var(--color-bg-toast);
         border: 1px solid rgba(243, 235, 222, 0.18);
         border-radius: 999px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);

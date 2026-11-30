@@ -65,7 +65,8 @@
   --color-notice: var(--color-link);         /* Calibration status, name-collision notice; never chartreuse */
   --color-on-accent: #2D2E31;                /* Charcoal text on chartreuse or cream fills */
   --color-bg-menu-hover: #46474A;            /* Selector trigger hover */
-  --color-bg-raised: var(--color-bg-decision); /* Result card, toast, tooltip: the decision layer, not a darker card */
+  --color-bg-raised: var(--color-bg-decision); /* Result card: the decision layer, not a darker card */
+  --color-bg-toast: #4A4B4F;                 /* Toast: a step lighter than the menu, so it reads over any screen */
   --color-overlay: #FFFFFF;                  /* Translucent fills and hairlines on dark */
   --color-shadow: #000000;                   /* Shadows and scrims */
 
