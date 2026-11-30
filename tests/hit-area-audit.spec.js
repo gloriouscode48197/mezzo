@@ -10,6 +10,7 @@
  * It reports, it never fails: the suite skips it. Run it on its own:
  *   HIT_AREA_AUDIT=1 npx playwright test tests/hit-area-audit.spec.js --workers=1
  * Results: test-results/hit-area-audit.json and test-results/hit-area-audit.md
+ * With AUDIT_SHOTS=<folder>, it also saves a screenshot of each screen there.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,6 +42,11 @@ async function record(page, screen, rootSel, { shadow = false, settle = 350 } = 
   const found = await page.evaluate(measureHitAreas, { rootSel, shadow });
   expect(found.length, `${screen}: found controls`).toBeGreaterThan(0);
   for (const f of found) rows.push({ screen, ...f });
+  if (process.env.AUDIT_SHOTS) {
+    fs.mkdirSync(process.env.AUDIT_SHOTS, { recursive: true });
+    const file = screen.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '.png';
+    await page.screenshot({ path: path.join(process.env.AUDIT_SHOTS, file) });
+  }
 }
 
 test.afterAll(() => {
@@ -125,6 +131,13 @@ test.describe('Hit-area audit', () => {
     await pip.locator('.pip-ready-selector-panel').getByRole('button', { name: 'Delete Kitchen profile' }).click();
     await expect(pip.locator('.pip-screen-delete')).toBeVisible();
     await record(pip, 'Delete profile', '.pip-screen-delete');
+    if (process.env.AUDIT_SHOTS) {
+      // The toast, for the before-and-after screenshots.
+      await pip.locator('.pip-screen-delete').getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(pip.locator('.pip-toast')).toHaveClass(/pip-toast-visible/);
+      await pip.waitForTimeout(250);
+      await pip.screenshot({ path: path.join(process.env.AUDIT_SHOTS, 'toast.png') });
+    }
   });
 
   test('Five-profile limit', async ({ page, context }) => {
