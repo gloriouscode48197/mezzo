@@ -1999,7 +1999,7 @@ export function createMezzoSession({
       }
       .pip-ready-selector-group-label {
         font-family: var(--font-mono);
-        font-size: 10px;
+        font-size: 11px; /* the mono label size, like every other label (Lantern D7) */
         font-weight: var(--weight-regular);
         letter-spacing: var(--tracking-label);
         text-transform: uppercase;
