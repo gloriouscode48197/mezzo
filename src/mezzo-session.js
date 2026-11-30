@@ -1602,22 +1602,11 @@ export function createMezzoSession({
          concerns that genuinely differ per screen (margin, min-height,
          max-width) stay on each screen's own class alongside this one,
          never duplicated here. ── */
-      /* h1.pip-h1/p.pip-h1, not just .pip-h1: every real <h1> this applies
-         to needs the element+class compound selector's higher specificity
-         to reliably win over .pip-decision-heading's own font-size/
-         line-height/color (still used, unchanged, by M2/M3/06b's own <p>
-         headings) regardless of which rule happens to come later in this
-         stylesheet — no fragile reliance on source order between the two.
-         p.pip-h1 was added in the 2026-08-14 Companion-wide typography
-         pass, extending this exact same shared rule to Calibrating's own
-         heading (.pip-calibrating-heading) and Failed's own message
-         (.pip-failed-message) — both real <p> elements, not <h1> (see
-         "Preserve semantic heading structure" — this pass changes their
-         typography only, never their tag), so h1.pip-h1 alone would never
-         have matched them; neither carries .pip-decision-heading, so no
-         specificity conflict exists there either, but the same compound
-         pattern is used for consistency and to guard against one being
-         added later. */
+      /* h1.pip-h1/p.pip-h1: the element+class compound gives every heading
+         this rule regardless of source order. Every decision heading is an
+         h1.pip-h1 (.pip-decision-heading only marks it; it carries no
+         styles since Lantern D8, 2026-11-30). Calibrating's heading and
+         Failed's message are <p> elements, so p.pip-h1 covers them. */
       h1.pip-h1,
       p.pip-h1 {
         font-family: var(--font-display);
@@ -2461,17 +2450,6 @@ export function createMezzoSession({
         width: 100%;
         display: flex;
         flex-direction: column;
-      }
-      .pip-decision-heading {
-        font-family: var(--font-display);
-        font-weight: var(--weight-semibold);
-        font-size: 15px;
-        line-height: 1.5;
-        color: color-mix(in srgb, var(--color-text-soft) 85%, transparent);
-        text-align: center;
-        margin: 0;
-        max-width: 260px;
-        letter-spacing: var(--tracking-heading);
       }
       .pip-decision-body {
         font-family: var(--font-body);
@@ -4133,9 +4111,8 @@ export function createMezzoSession({
     // meaningful heading, so it now gets real heading semantics and the
     // exact same typography as "Your new speaking profile is ready" via
     // the shared pip-h1 class (font family/size/weight/line-height/
-    // letter-spacing/responsive behavior all come from that one rule —
-    // pip-decision-heading only still contributes its own max-width
-    // constraint, same as on the result screens). No tabIndex/focus
+    // letter-spacing/max-width all come from that one rule;
+    // pip-decision-heading only marks it). No tabIndex/focus
     // change: this heading is never programmatically focused (unlike
     // resultHeading/m1Heading) — showM2Screen() still focuses m2NameInput
     // directly, unchanged, so tabIndex=-1 (which those two headings use
@@ -4277,7 +4254,7 @@ export function createMezzoSession({
     // <h1>, not <p> (2026-08-20) — carries the live "Delete "{name}"?" text
     // (set in openDeleteScreen()) — same shared pip-h1 typography as every
     // other modal heading; the profile name interpolated into it wraps
-    // safely via pip-decision-heading's own max-width:260px + this card's
+    // safely within the shared heading's 280px column (.pip-h1) + this card's
     // overflow-wrap-anywhere buttons below (long names were already
     // exercised by this screen's own existing tests).
     const deleteHeading = pipDoc.createElement('h1');
