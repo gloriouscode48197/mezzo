@@ -234,7 +234,7 @@ Mezzo sends nothing itself. The values ride in the form link's query string, and
 ## 8. Open items and the future list
 
 - **Real Meet call with extension 1.0.6** on the v4 preview, before switching production.
-- **Extension 1.0.7** (the popup's full privacy line, larger click areas) uploaded for review 2026-11-30 or later; until it's approved, testers' popups show the shorter line.
+- **Extension 1.0.7** (the popup's full privacy line, larger click areas) submitted to the Chrome Web Store 2026-12-01 and in review; until it's approved, testers' popups show the shorter line.
 - **Glow rate (Lantern D10):** the band can change 5 times a second, Lantern says 3. Undecided; see `docs/backlog.md`.
 - **A "Try again" button when the noisy-room tip shows**, so a tester can recalibrate on the spot after moving closer to the mic instead of finding Recalibrate later.
 - **Per-mic calibrations:** profiles measured with one microphone drift when used with another. See `docs/prd/mic-and-distance-mismatch.md` (Proposed, not built).
