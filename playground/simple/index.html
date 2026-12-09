@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tune Mezzo’s glow</title>
+<!-- A simpler tuner for testers: three plain-language settings instead of the
+     full playground's fifteen. It runs the live app's own engine, ring and
+     audio code (/src), so what a tester tunes here behaves like the product.
+     Nothing is recorded or sent; Copy settings puts numbers on the clipboard
+     for the tester to send by hand. Lives under /playground/, which the
+     service worker never caches (sw.js). -->
+<link rel="stylesheet" href="/design-tokens/mezzo-tokens.css">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) 64px;
+    display: flex; flex-direction: column; gap: var(--space-6);
+  }
+  h1 {
+    margin: 0 0 var(--space-2);
+    font-size: 28px; font-weight: 500; line-height: 1.15;
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+  h2 {
+    margin: 0;
+    font-size: 18px; font-weight: 500; line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  p { margin: 0; text-wrap: pretty; }
+  .lead { color: var(--color-text-muted); }
+  .step { display: flex; flex-direction: column; gap: var(--space-3); }
+  .step-label {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: var(--tracking-label); text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .tip {
+    padding: var(--space-3) var(--space-4);
+    border-left: 2px solid var(--color-link);
+    background: color-mix(in srgb, var(--color-text) 4%, transparent);
+    font-size: 14px;
+  }
+  :focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+
+  button {
+    font: inherit; font-size: 14px; font-weight: 500;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-btn-secondary-border);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  button:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); }
+  button.primary { background: var(--color-accent); color: var(--color-on-accent); border-color: transparent; }
+  button.primary:hover { background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text)); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .text-btn {
+    min-height: 44px; padding: 0 var(--space-1);
+    border: 0; background: none;
+    color: var(--color-link); font-weight: 400; font-size: 13px;
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+  .text-btn:hover { background: none; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .status { font-size: 14px; color: var(--color-text-muted); min-height: 21px; }
+
+  /* The ring, in a frame like the Companion window. */
+  .stage {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+    padding: var(--space-5) 0;
+    background: var(--color-bg-slate);
+    border-radius: var(--radius-card);
+  }
+  .frame {
+    position: relative; width: 300px; height: 300px;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 1px var(--border);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .frame-empty { position: absolute; font-size: 13px; color: var(--color-text-muted); text-align: center; padding: 0 var(--space-5); }
+  .ring { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); width: 300px; text-align: center; }
+  .stat b { display: block; font-family: var(--font-mono); font-size: 22px; font-weight: 400; color: var(--color-text); }
+  .stat span { font-size: 12px; color: var(--color-text-muted); line-height: 1.3; display: block; }
+
+  /* The three settings. */
+  .knob { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) 0; border-top: 1px solid var(--border); }
+  .knob-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .knob label { font-weight: 500; }
+  .knob output { font-family: var(--font-mono); font-size: 14px; white-space: nowrap; }
+  .knob input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--color-link); }
+  .knob .hint { font-size: 13px; color: var(--color-text-muted); }
+  .knob .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-muted); margin-top: -8px; }
+  .knob-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--color-text-muted); }
+
+  pre {
+    margin: 0; padding: var(--space-3);
+    max-height: 220px; overflow: auto;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.45;
+    background: color-mix(in srgb, var(--color-text) 4%, transparent);
+    border: 1px solid var(--border); border-radius: var(--radius-control);
+    white-space: pre-wrap;
+  }
+  details summary { cursor: pointer; color: var(--color-link); font-size: 13px; min-height: 44px; display: flex; align-items: center; }
+  .blocked { padding: var(--space-4); border-radius: var(--radius-control); background: var(--color-bg-slate); }
+  .blocked h2 { margin-bottom: var(--space-2); }
+  .blocked p { color: var(--color-text-muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tune Mezzo’s glow</h1>
+    <p class="lead">Mezzo glows when you go past your range. If it glows more than feels right, try these three settings and see what fits. Nothing you say is recorded or sent anywhere.</p>
+  </header>
+
+  <section id="blocked" class="blocked" hidden aria-labelledby="blocked-heading">
+    <h2 id="blocked-heading" tabindex="-1">Your browser has blocked the microphone</h2>
+    <p>Use the site controls in your browser’s address bar to allow the microphone for <span id="host"></span>, then reload this page.</p>
+  </section>
+
+  <section class="step" aria-labelledby="s1">
+    <span class="step-label">Step 1</span>
+    <h2 id="s1">Set your range</h2>
+    <p>Put on the headphones you use for calls. Mezzo listens to the room for 3 seconds, then to your voice for 6.</p>
+    <p class="tip">When it says to talk, pretend someone on a call just asked what you did this weekend. Talk the way you normally would.</p>
+    <div class="row">
+      <button id="btn-calibrate" class="primary" type="button">Set my range</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="stage" aria-label="Range Ring preview">
+    <div class="frame">
+      <div id="ring" class="ring" aria-hidden="true"></div>
+      <p id="frame-empty" class="frame-empty">Set your range to start.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stat-minute">0</b><span>glows in the last minute</span></div>
+      <div class="stat"><b id="stat-rate">–</b><span>glows per minute of talking</span></div>
+      <div class="stat"><b id="stat-glowing">–</b><span>of your talking time glowing</span></div>
+      <div class="stat"><b id="stat-talk">0:00</b><span>talking time</span></div>
+    </div>
+    <button id="btn-reset-count" class="text-btn" type="button">Start the count over</button>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <span class="step-label">Step 2</span>
+    <h2 id="s2">Adjust while you talk</h2>
+    <p class="lead">Talk the way you would in a meeting, then change one setting at a time. Watch both how often it glows and how much of the time it’s glowing.</p>
+    <div id="knobs"></div>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <span class="step-label">Step 3</span>
+    <h2 id="s3">Send me your settings</h2>
+    <p class="lead">This copies numbers only: your three settings, your range from Step 1, and the glow count. No audio.</p>
+    <div class="row">
+      <button id="btn-copy" type="button">Copy settings</button>
+      <button id="btn-download" type="button">Download settings</button>
+    </div>
+    <p id="io-status" class="status" aria-live="polite"></p>
+    <details>
+      <summary>See exactly what gets copied</summary>
+      <pre id="preview"></pre>
+    </details>
+  </section>
+</main>
+
+<script type="module">
+// The live app's own code, so the glow behaves the way it does in Mezzo.
+import { MezzoEngine, DEFAULT_ZONE_SETTINGS, measureRoomNoiseDb } from '/src/engine.js';
+import { MezzoRangeRing } from '/src/range-ring.js';
+import { AudioProcessor } from '/src/audio.js';
+
+const $ = (id) => document.getElementById(id);
+const ROOM_MS = 3000;    // the app's room step
+const CAPTURE_MS = 6000; // the app's voice step
+const STORAGE_KEY = 'mezzo-simple-tuner-v1';
+
+// ── The three settings ─────────────────────────────────────────────────────
+// Everything else stays at Mezzo's own values.
+const KNOBS = [
+  {
+    key: 'peakMarginDb', label: 'How much louder before it glows',
+    min: 0, max: 8, step: 0.5, fmt: (v) => `+${v.toFixed(1)} dB`,
+    hint: 'How far past the loudest moments of your Step 1 voice you can go. Higher means it glows less.',
+    low: 'Glows sooner', high: 'Glows later',
+  },
+  {
+    key: 'outsideDwellMs', label: 'How long you stay loud before it glows',
+    min: 0, max: 1500, step: 50, fmt: (v) => `${(v / 1000).toFixed(2)} s`,
+    hint: 'Higher ignores short bursts, like a laugh or one strong word.',
+    low: 'Reacts fast', high: 'Waits longer',
+  },
+  {
+    key: 'dwellGraceMs', label: 'How long the glow holds through pauses',
+    min: 0, max: 1500, step: 50, fmt: (v) => `${(v / 1000).toFixed(2)} s`,
+    hint: 'Higher keeps the glow on through short pauses between words, so it flickers less.',
+    low: 'Turns off fast', high: 'Holds longer',
+  },
+];
+const MEZZO = Object.fromEntries(KNOBS.map((k) => [k.key, DEFAULT_ZONE_SETTINGS[k.key]]));
+
+// One live settings object: the engine reads it on every frame.
+const zones = { ...DEFAULT_ZONE_SETTINGS };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved) for (const k of KNOBS) if (Number.isFinite(saved[k.key])) zones[k.key] = saved[k.key];
+} catch { /* storage unavailable */ }
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(KNOBS.map((k) => [k.key, zones[k.key]])))); } catch { /* fine */ }
+}
+
+const knobsEl = $('knobs');
+const syncers = [];
+for (const k of KNOBS) {
+  const id = `knob-${k.key}`;
+  const wrap = document.createElement('div');
+  wrap.className = 'knob';
+  wrap.innerHTML = `
+    <div class="knob-head"><label for="${id}">${k.label}</label><output for="${id}"></output></div>
+    <input id="${id}" type="range" min="${k.min}" max="${k.max}" step="${k.step}" aria-describedby="${id}-hint">
+    <div class="scale" aria-hidden="true"><span>${k.low}</span><span>${k.high}</span></div>
+    <p id="${id}-hint" class="hint">${k.hint}</p>
+    <div class="knob-foot"><span>Mezzo’s setting: ${k.fmt(MEZZO[k.key])}</span><button class="text-btn" type="button">Back to Mezzo’s setting</button></div>`;
+  const input = wrap.querySelector('input');
+  const out = wrap.querySelector('output');
+  const sync = () => { input.value = zones[k.key]; out.textContent = k.fmt(zones[k.key]); input.setAttribute('aria-valuetext', k.fmt(zones[k.key])); };
+  input.addEventListener('input', () => { zones[k.key] = Number(input.value); sync(); save(); renderPreview(); });
+  wrap.querySelector('button').addEventListener('click', () => { zones[k.key] = MEZZO[k.key]; sync(); save(); renderPreview(); });
+  sync();
+  syncers.push(sync);
+  knobsEl.appendChild(wrap);
+}
+
+// ── Audio, engine and ring ────────────────────────────────────────────────
+const audio = new AudioProcessor();
+const engine = new MezzoEngine({ zoneSettings: zones });
+let micOn = false;
+let calibrated = false;
+let speakingDb = null;
+let roomNoiseDb = null;
+let onFrame = null;
+
+const FRAME = 300;
+const ring = new MezzoRangeRing($('ring'), {
+  preferredEdgePx: () => FRAME * 0.6,
+  viewportSize: () => ({ width: FRAME, height: FRAME }),
+  levelOffsetDb: (rms) => engine.getLevelOffsetDb(rms),
+  roomNoiseOffsetDb: () => (Number.isFinite(roomNoiseDb) && Number.isFinite(speakingDb) ? roomNoiseDb - speakingDb : -Infinity),
+});
+
+$('host').textContent = location.host;
+function showBlocked() { $('blocked').hidden = false; $('blocked-heading').focus(); }
+navigator.permissions?.query({ name: 'microphone' }).then((s) => {
+  if (s.state === 'denied') $('blocked').hidden = false;
+  s.onchange = () => { $('blocked').hidden = s.state !== 'denied'; };
+}).catch(() => {});
+
+// The microphone is only requested from a click.
+async function ensureMic() {
+  if (micOn) return true;
+  try { await audio.acquire(); } catch (err) {
+    if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') showBlocked();
+    else setStatus(`The microphone isn’t available: ${err.message}`);
+    return false;
+  }
+  if (!audio.isMicrophoneActive) { setStatus('The microphone isn’t available. Allow it and try again.'); return false; }
+  audio.onLevelChange = (frame) => onFrame?.(frame);
+  audio.startMonitoring();
+  micOn = true;
+  return true;
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function countdown(ms, text) {
+  const t0 = performance.now();
+  const tick = () => setStatus(`${text} ${Math.max(1, Math.ceil((ms - (performance.now() - t0)) / 1000))}`);
+  tick();
+  const id = setInterval(tick, 200);
+  await wait(ms);
+  clearInterval(id);
+}
+
+$('btn-calibrate').addEventListener('click', async () => {
+  if (!(await ensureMic())) return;
+  const btn = $('btn-calibrate');
+  btn.disabled = true;
+  onFrame = null;
+
+  const room = [];
+  onFrame = ({ rms }) => room.push(rms);
+  await countdown(ROOM_MS, 'Stay quiet, listening to the room…');
+
+  const voice = [];
+  onFrame = ({ rms }) => voice.push(rms);
+  await countdown(CAPTURE_MS, 'Now talk, like you’re telling someone about your weekend…');
+  onFrame = null;
+  btn.disabled = false;
+
+  try {
+    engine.calibrate(voice);
+  } catch (err) {
+    setStatus(/inconsistent/.test(err?.message)
+      ? 'The room was too noisy to set a range. Try somewhere quieter.'
+      : 'That didn’t catch enough talking. Try again, a little closer to the mic.');
+    return;
+  }
+  roomNoiseDb = measureRoomNoiseDb(room);
+  speakingDb = MezzoEngine.rmsToDb(engine.baselineRMS);
+  calibrated = true;
+  btn.textContent = 'Set my range again';
+  $('frame-empty').hidden = true;
+  setStatus('Range set. Talk the way you would in a meeting and watch the glow.');
+  startMonitoring();
+});
+
+// ── Glow count: one glow each time it moves into Outside range ────────────
+let glows = [];       // timestamps, for the last-minute count
+let totalGlows = 0;
+let talkingMs = 0;
+let glowingMs = 0;
+let lastZone = 0;
+let lastAt = null;
+function resetCount() { glows = []; totalGlows = 0; talkingMs = 0; glowingMs = 0; lastAt = null; renderStats(); renderPreview(); }
+$('btn-reset-count').addEventListener('click', resetCount);
+
+function startMonitoring() {
+  engine.startMonitoring();
+  engine.gracePeriodActive = false; // no start-of-session grace while tuning
+  engine.graceRemainingMs = 0;
+  resetCount();
+  lastZone = 0;
+  onFrame = ({ rms, rawRms }) => {
+    const now = performance.now();
+    const voiced = ring.gateOpen;
+    engine.processFrame(zones.zoneInputRaw && Number.isFinite(rawRms) ? rawRms : rms, now, voiced);
+    const zone = engine.getZone();
+    if (zone === 3 && lastZone !== 3) { glows.push(now); totalGlows += 1; }
+    lastZone = zone;
+    if (voiced && lastAt !== null) {
+      const dt = Math.min(now - lastAt, 200);
+      talkingMs += dt;
+      if (zone === 3) glowingMs += dt;
+    }
+    lastAt = now;
+    ring.update({ zone, rawRms: rawRms ?? rms, bounds: engine.getRangeBoundsDb() });
+  };
+}
+
+function renderStats() {
+  const now = performance.now();
+  glows = glows.filter((t) => now - t <= 60000);
+  $('stat-minute').textContent = String(glows.length);
+  const mins = talkingMs / 60000;
+  $('stat-rate').textContent = mins >= 0.25 ? (totalGlows / mins).toFixed(1) : '–';
+  $('stat-glowing').textContent = talkingMs >= 5000 ? `${Math.round((glowingMs / talkingMs) * 100)}%` : '–';
+  const s = Math.floor(talkingMs / 1000);
+  $('stat-talk').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+setInterval(() => { if (calibrated) { renderStats(); renderPreview(); } }, 500);
+
+// ── Output: numbers only ──────────────────────────────────────────────────
+const round = (v, d = 1) => (Number.isFinite(v) ? +v.toFixed(d) : null);
+function payload() {
+  const mins = talkingMs / 60000;
+  return {
+    tuner: 'mezzo-simple-1',
+    date: new Date().toISOString().slice(0, 10),
+    settings: Object.fromEntries(KNOBS.map((k) => [k.key, zones[k.key]])),
+    mezzoSettings: MEZZO,
+    range: calibrated ? {
+      speakingDb: round(speakingDb),
+      spreadDb: round(engine.spreadDb, 2),
+      peakDb: round(engine.getPeakOffsetDb()),
+      roomNoiseDb: round(roomNoiseDb),
+    } : null,
+    glows: { total: totalGlows, talkingSeconds: Math.round(talkingMs / 1000), perMinuteOfTalking: mins >= 0.25 ? round(totalGlows / mins) : null, shareOfTalkingGlowing: talkingMs >= 5000 ? round(glowingMs / talkingMs, 2) : null },
+  };
+}
+const json = () => JSON.stringify(payload(), null, 2);
+function renderPreview() { $('preview').textContent = json(); }
+renderPreview();
+function ioStatus(t) { $('io-status').textContent = t; }
+$('btn-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(json()); ioStatus('Copied. Paste it into a text or email to Gloria.'); }
+  catch { ioStatus('Couldn’t copy. Use Download instead.'); }
+});
+$('btn-download').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json()], { type: 'application/json' }));
+  a.download = 'mezzo-settings.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  ioStatus('Saved mezzo-settings.json.');
+});
+
+function setStatus(t) { $('status').textContent = t; }
+</script>
+</body>
+</html>
