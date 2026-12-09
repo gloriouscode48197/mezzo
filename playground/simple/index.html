@@ -119,7 +119,29 @@
     white-space: pre-wrap;
   }
   details summary { cursor: pointer; color: var(--color-link); font-size: 13px; min-height: 44px; display: flex; align-items: center; }
-  .blocked { padding: var(--space-4); border-radius: var(--radius-control); background: var(--color-bg-slate); }
+  .blocked { margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-control); background: var(--color-bg-slate); }
+
+  /* Wide windows: the ring in its own column, staying in view while the
+     settings scroll beside it. Narrow windows keep the single column. */
+  @media (min-width: 880px) {
+    main {
+      max-width: 1000px;
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      column-gap: var(--space-6);
+      row-gap: var(--space-6);
+      align-items: start;
+    }
+    header { grid-column: 1 / -1; grid-row: 1; max-width: 640px; }
+    .step { grid-column: 2; }
+    .step[aria-labelledby="s1"] { grid-row: 2; }
+    .step[aria-labelledby="s2"] { grid-row: 3; }
+    .step[aria-labelledby="s3"] { grid-row: 4; }
+    .stage {
+      grid-column: 1; grid-row: 2 / span 3;
+      position: sticky; top: var(--space-5);
+    }
+  }
   .blocked h2 { margin-bottom: var(--space-2); }
   .blocked p { color: var(--color-text-muted); font-size: 14px; }
 </style>
@@ -129,12 +151,11 @@
   <header>
     <h1>Tune Mezzo’s glow</h1>
     <p class="lead">Mezzo glows when you go past your range. If it glows more than feels right, try these three settings and see what fits. Nothing you say is recorded or sent anywhere.</p>
+    <section id="blocked" class="blocked" hidden aria-labelledby="blocked-heading">
+      <h2 id="blocked-heading" tabindex="-1">Your browser has blocked the microphone</h2>
+      <p>Use the site controls in your browser’s address bar to allow the microphone for <span id="host"></span>, then reload this page.</p>
+    </section>
   </header>
-
-  <section id="blocked" class="blocked" hidden aria-labelledby="blocked-heading">
-    <h2 id="blocked-heading" tabindex="-1">Your browser has blocked the microphone</h2>
-    <p>Use the site controls in your browser’s address bar to allow the microphone for <span id="host"></span>, then reload this page.</p>
-  </section>
 
   <section class="step" aria-labelledby="s1">
     <span class="step-label">Step 1</span>
